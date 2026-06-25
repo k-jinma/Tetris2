@@ -403,7 +403,7 @@
   function softDrop() {
     if (!collides(current.matrix, pos.x, pos.y+1)) {
       pos.y++;
-      score += 1;
+      score += 5 * level;
       updateHUD();
       return true;
     }
@@ -414,7 +414,7 @@
   function hardDrop() {
     let dist = 0;
     while (!collides(current.matrix, pos.x, pos.y+1)) { pos.y++; dist++; }
-    score += dist*2;
+    score += dist * 15 * level;
     flashStage();
     lockPiece();
   }
@@ -451,11 +451,14 @@
     merge();
     sfx("lock");
     canHold = true;
+    // 設置するたびに加点（スコアがどんどん伸びる）
+    score += 50 * level;
     const cleared = clearLines();
     if (cleared > 0) {
       handleClear(cleared);
     } else {
       combo = -1;
+      updateHUD();
     }
     drawHold();
     if (!gameOver) spawn();
@@ -488,17 +491,22 @@
   function handleClear(cleared) {
     lines += cleared;
     combo++;
-    const base = [0,100,300,500,800][cleared] || 800;
-    let gain = base * level;
-    if (combo > 0) gain += combo * 50 * level;
+    // 基礎点を大幅アップ
+    const base = [0,1000,3000,6000,12000][cleared] || 12000;
+    // コンボが続くほど倍率がぐんぐん伸びる
+    const comboMult = 1 + Math.max(0, combo) * 0.5;
+    let gain = Math.round(base * level * comboMult);
+    if (combo > 0) gain += combo * 500 * level;
     score += gain;
 
     // 演出
     const names = {1:"SINGLE",2:"DOUBLE",3:"TRIPLE",4:"TETRIS!!"};
     const colors = {1:"#7dff9b",2:"#6fe9ff",3:"#ffd34d",4:"#ff5fa2"};
     showFloat(names[cleared], colors[cleared], cleared>=3?40:28);
+    // 獲得スコアをポップ表示
+    setTimeout(()=>showFloat("+"+gain.toLocaleString(), "#6fe9ff", 22, 90), 60);
     if (combo > 0) {
-      setTimeout(()=>showFloat(combo+1+" COMBO", "#ff9f43", 24, 55), 120);
+      setTimeout(()=>showFloat((combo+1)+" COMBO  x"+comboMult.toFixed(1), "#ff9f43", 24, 55), 120);
     }
     sfx(cleared>=4 ? "tetris" : "clear");
     shakeStage(cleared>=3);
