@@ -303,13 +303,13 @@
 
   // ===== テトリミノ定義（カラフル配色）=====
   const SHAPES = {
-    I: { color: "#27e6ff", cells: [[0,1],[1,1],[2,1],[3,1]] },
-    O: { color: "#ffd23f", cells: [[1,0],[2,0],[1,1],[2,1]] },
-    T: { color: "#c264ff", cells: [[1,0],[0,1],[1,1],[2,1]] },
-    S: { color: "#54ff8e", cells: [[1,0],[2,0],[0,1],[1,1]] },
-    Z: { color: "#ff5d6c", cells: [[0,0],[1,0],[1,1],[2,1]] },
-    J: { color: "#4d7bff", cells: [[0,0],[0,1],[1,1],[2,1]] },
-    L: { color: "#ff9f43", cells: [[2,0],[0,1],[1,1],[2,1]] },
+    I: { color: "#00fff0", cells: [[0,1],[1,1],[2,1],[3,1]] }, // ビビッドシアン
+    O: { color: "#ffe600", cells: [[1,0],[2,0],[1,1],[2,1]] }, // 鮮やかイエロー
+    T: { color: "#d400ff", cells: [[1,0],[0,1],[1,1],[2,1]] }, // ネオンマゼンタ
+    S: { color: "#00ff66", cells: [[1,0],[2,0],[0,1],[1,1]] }, // ネオングリーン
+    Z: { color: "#ff1f5a", cells: [[0,0],[1,0],[1,1],[2,1]] }, // ホットピンクレッド
+    J: { color: "#2a6bff", cells: [[0,0],[0,1],[1,1],[2,1]] }, // エレクトリックブルー
+    L: { color: "#ff8a00", cells: [[2,0],[0,1],[1,1],[2,1]] }, // ビビッドオレンジ
   };
   const TYPES = Object.keys(SHAPES);
 
@@ -573,11 +573,11 @@
     g.addColorStop(1, shade(color, -30));
     c.fillStyle = g;
     c.shadowColor = color;
-    c.shadowBlur = 8;
+    c.shadowBlur = 14;
     c.fillRect(px+1, py+1, size-2, size-2);
     c.shadowBlur = 0;
     // ハイライト
-    c.fillStyle = "rgba(255,255,255,0.35)";
+    c.fillStyle = "rgba(255,255,255,0.45)";
     c.fillRect(px+2, py+2, size-4, 3);
     c.globalAlpha = 1;
   }
