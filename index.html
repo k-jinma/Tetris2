@@ -270,6 +270,13 @@
         <div class="label">Lines</div>
         <div class="value" id="lines">0</div>
       </div>
+      <div class="panel">
+        <div class="label">Speed (落下速度)</div>
+        <input type="range" id="speed" min="1" max="20" value="6" step="1" style="width:100%;accent-color:#ff7ad9;cursor:pointer;">
+        <div class="hint" style="display:flex;justify-content:space-between;margin-top:2px;">
+          <span>遅い</span><span id="speedVal" style="color:#ffd34d;font-weight:700;">6</span><span>速い</span>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -343,8 +350,22 @@
   let grid, current, nextQueue, holdType, canHold, pos;
   let score, level, lines, dropInterval, dropTimer, lastTime;
   let combo, running, paused, gameOver, rafId;
+  let baseDropInterval = 800;      // スライダーで変えられる基準速度
 
   const LINES_PER_LEVEL = 3;       // レベルが上がりやすい！
+
+  // スライダーの値(1〜20)を落下間隔(ms)に変換。大きいほど速い。
+  function speedToInterval(v) {
+    // v=1 → 1100ms（遅い）, v=20 → 60ms（速い）
+    const min = 60, max = 1100;
+    const t = (v - 1) / 19;        // 0〜1
+    return Math.round(max - (max - min) * t);
+  }
+
+  // 現在のレベルと基準速度から落下間隔を再計算
+  function recomputeDropInterval() {
+    dropInterval = Math.max(50, baseDropInterval * Math.pow(0.82, level - 1));
+  }
 
   function emptyGrid() {
     return Array.from({length:ROWS},()=>Array(COLS).fill(null));
@@ -514,7 +535,7 @@
 
   function onLevelUp() {
     // ぐんぐん速くなる
-    dropInterval = Math.max(60, 800 * Math.pow(0.82, level-1));
+    recomputeDropInterval();
     showFloat("LEVEL " + level + "!", "#ffd34d", 36, 0);
     sfx("levelup");
     flashStage();
@@ -813,7 +834,8 @@
     holdType = null;
     canHold = true;
     score = 0; level = 1; lines = 0; combo = -1;
-    dropInterval = 800;
+    baseDropInterval = speedToInterval(+document.getElementById("speed").value);
+    recomputeDropInterval();
     dropTimer = 0; lastTime = performance.now();
     running = true; paused = false; gameOver = false;
     particles.length = 0;
@@ -827,7 +849,17 @@
 
   document.getElementById("startBtn").addEventListener("click", startGame);
 
-  // 初期描画
+  // 速度スライダー：ゲーム中でもリアルタイムに反映
+  (() => {
+    const slider = document.getElementById("speed");
+    const valEl = document.getElementById("speedVal");
+    slider.addEventListener("input", () => {
+      valEl.textContent = slider.value;
+      baseDropInterval = speedToInterval(+slider.value);
+      // プレイ中なら即座に落下速度へ反映（レベル補正込み）
+      if (running) recomputeDropInterval();
+    });
+  })();
   grid = emptyGrid();
   drawBoard();
 })();
